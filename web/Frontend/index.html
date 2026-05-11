@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yU - Web Game Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <h1>yU<span>.com</span></h1> 
+        </div>  
+        <div class="user-actions">
+            <a href="#" class="btn-login" id="btn-change-name" style="margin-right: 15px;">🔄 Đổi tên</a>
+            
+            <a href="#" class="btn-leaderboard" id="btn-leaderboard">🏆 Bảng xếp hạng</a>
+        </div>
+    </header>
+
+    <main class="main-content">   
+            
+            <div class="game-grid">
+                <a href="games/minesSweeper/minesSweeper.html" class="game-card">
+                    <img src=" " alt="Game 1">
+                    <div class="game-info">
+                        <span class="game-name">Dò Mìn</span>
+                    </div>
+                </a>
+
+                <a href="games/tetris/tetris.html" class="game-card"> 
+                    <img src=" " alt="Game 2">
+                    <div class="game-info"><span class="game-name">Xếp Hình</span></div>
+                </a>
+
+                <a href="games/pong/pong.html" class="game-card"> 
+                    <img src=" " alt="Game 3">
+                    <div class="game-info"><span class="game-name">Bóng Bàn</span></div>
+                </a>
+                <a href="games/FlappyBird/FlappyBird.html" class="game-card"> 
+                    <img src=" " alt="Game 4">
+                    <div class="game-info"><span class="game-name">chim bay</span></div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+<div id="leaderboardModal" class="modal">
+        <div class="modal-content" style="width: 550px;"> <span class="close-btn" id="closeModal">&times;</span>
+            <h2 style="color: #e3000f; text-align: center;">🏆 KỶ LỤC yU PORTAL</h2>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>Trò Chơi</th>
+                        <th>Người Chơi</th>
+                        <th>Kỷ Lục</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 1. CHỨC NĂNG HỎI TÊN 1 LẦN DUY NHẤT
+        window.onload = function() {
+            let savedName = localStorage.getItem('yU_playerName');
+            if (!savedName) {
+                savedName = prompt("Chào mừng đến với yU Portal!\nVui lòng nhập tên của bạn để chơi mọi game:", "");
+                if (savedName && savedName.trim() !== "") {
+                    localStorage.setItem('yU_playerName', savedName);
+                } else {
+                    localStorage.setItem('yU_playerName', ""); // Nếu lỡ bấm Cancel
+                }
+            }
+            console.log("Người chơi hiện tại là: " + localStorage.getItem('yU_playerName'));
+        };
+
+        // 2. CHỨC NĂNG BẢNG XẾP HẠNG
+        const btnLeaderboard = document.getElementById('btn-leaderboard');
+        const modal = document.getElementById('leaderboardModal');
+        const closeBtn = document.getElementById('closeModal');
+        const scoreBody = document.getElementById('scoreBody');
+
+        btnLeaderboard.addEventListener('click', (e) => {
+            e.preventDefault(); 
+            modal.style.display = "flex"; 
+            scoreBody.innerHTML = "<tr><td colspan='3'>Đang tải dữ liệu...</td></tr>";
+
+            fetch("http://localhost:8080/api/game/top-scores")
+                .then(response => response.json())
+                .then(data => {
+                    scoreBody.innerHTML = ""; 
+                    if (data.length === 0) {
+                        scoreBody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>Chưa có kỷ lục nào</td></tr>";
+                        return;
+                    }
+                    
+                    data.forEach((score) => {
+                        scoreBody.innerHTML += `
+                            <tr>
+                                <td><strong>${score.gameName}</strong></td>
+                                <td>${score.playerName}</td>
+                                <td><span style="color: green; font-weight: bold;">${score.points} Điểm</span> (Thời gian: ${score.timeInSeconds}s)</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(error => {
+                    scoreBody.innerHTML = "<tr><td colspan='3' style='color:red; text-align:center;'>Lỗi kết nối Server!</td></tr>";
+                });
+        });
+
+        closeBtn.addEventListener('click', () => modal.style.display = "none");
+        window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = "none"; });
+        // Xử lý nút Đổi Tên
+        document.getElementById('btn-change-name').addEventListener('click', () => {
+            let newName = prompt("Nhập tên mới của bạn:", localStorage.getItem('yU_playerName'));
+            if (newName && newName.trim() !== "") {
+                localStorage.setItem('yU_playerName', newName);
+                alert("Đã đổi tên thành: " + newName);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Flappy Bird</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="score-board">
+        <div>Người chơi: <span id="playerNameDisplay"></span></div>
+        <div>Điểm: <span id="scoreDisplay">0</span></div>
+    </div>
+    
+    <canvas id="game" width="400" height="600"></canvas>
+<div id="gameOverModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modalTitle">GAME OVER!</h2>
+            <p>Chúc mừng, bạn đã đạt được: <span id="finalScore" class="highlight">0</span> điểm</p>
+            <p id="serverMessage" class="server-msg">Đang xử lý kết quả...</p>
+            <div class="modal-buttons">
+                <button onclick="window.location.href='../../index.html'">Quay về màn hình chính</button>
+                <button onclick="window.location.reload()">Chơi lại</button>
+            </div>
+        </div>
+    </div>    
+    <script src="../../BaseGame.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
